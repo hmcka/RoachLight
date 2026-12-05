@@ -21,6 +21,9 @@ export const ROACH_MIN_SPEED = 70;     // pixels per second, before the speed se
 export const ROACH_MAX_SPEED = 140;
 export const ROACH_FADE_TIME = 1.2;    // seconds a zapped roach stays visible
 
+// When this many seconds are left, the timer turns red and screen readers hear a warning
+export const LOW_TIME = 10;
+
 // Screen reader score updates happen at most this often (seconds)
 export const ANNOUNCE_EVERY = 1.5;
 

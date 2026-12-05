@@ -8,7 +8,7 @@
 //   light.js    flashlight movement and the darkness effect
 //   input.js    mouse, trackpad and keyboard
 //   announce.js screen reader messages
-import { WIDTH, HEIGHT, ANNOUNCE_EVERY, pixelRatio } from "./config.js";
+import { WIDTH, HEIGHT, ANNOUNCE_EVERY, LOW_TIME, pixelRatio } from "./config.js";
 import { state, resetState, saveBestScore } from "./state.js";
 import { createFloor } from "./floor.js";
 import { createRoach, targetRoachCount, updateRoach, drawRoach, isGone } from "./roach.js";
@@ -91,9 +91,12 @@ function draw() {
 
 function showTime(seconds) {
   $("time").textContent = seconds;
-  $("timeStat").classList.toggle("low", seconds <= 10);
-  if (seconds === 30 && state.length > 30) announce("30 seconds left.");
-  if (seconds === 10) announce("10 seconds left!");
+  $("timeStat").classList.toggle("low", seconds <= LOW_TIME);
+
+  // Screen reader time warnings: halfway through the round, and when the timer turns red.
+  // They use alert() rather than announce() so a score update can't replace them.
+  if (seconds === state.length / 2) alert(`${seconds} seconds left.`);
+  if (seconds === LOW_TIME) alert(`${LOW_TIME} seconds left!`);
 }
 
 // ---------- Start, pause, end ----------
@@ -115,7 +118,7 @@ function startGame() {
   $("pauseBtn").disabled = false;
   $("pauseBtn").textContent = "Pause";
   canvas.focus();
-  alert(`Game started. ${state.length} seconds. Find the roaches!`);
+  alert(`Game started. You have ${state.length} seconds. Find the roaches!`);
 }
 
 function endGame() {
