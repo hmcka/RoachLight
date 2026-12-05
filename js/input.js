@@ -1,0 +1,79 @@
+// Mouse, trackpad and keyboard.
+// Input only records what the player wants (where the pointer is, which keys are held);
+// the game loop in main.js does the actual moving each frame.
+import { WIDTH, HEIGHT, LIGHT_SPEED, LIGHT_SPEED_FAST } from "./config.js";
+import { state } from "./state.js";
+import { moveLight } from "./light.js";
+
+const ARROWS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+// Turn a pointer position on the page into game-world coordinates.
+function pointerToWorld(canvas, e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * WIDTH / rect.width,
+    y: (e.clientY - rect.top) * HEIGHT / rect.height,
+  };
+}
+
+// Connect all the input listeners. `actions` holds what main.js wants done
+// for the shortcut keys and for losing focus.
+export function setupInput(canvas, actions) {
+  const playing = () => state.running && !state.paused;
+
+  // Mouse / trackpad: the light follows the pointer
+  canvas.addEventListener("pointermove", e => {
+    if (!playing()) return;
+    const p = pointerToWorld(canvas, e);
+    moveLight(state.light, p.x, p.y);
+  });
+  canvas.addEventListener("pointerdown", e => {
+    canvas.focus();
+    if (!playing()) return;
+    const p = pointerToWorld(canvas, e);
+    moveLight(state.light, p.x, p.y);
+  });
+
+  document.addEventListener("keydown", e => {
+    // Arrow keys move the light only when the game area has keyboard focus,
+    // so they still scroll the page and work in dropdowns everywhere else.
+    if (ARROWS.includes(e.key) && document.activeElement === canvas && playing()) {
+      e.preventDefault();
+      state.keys.add(e.key);
+    }
+    if (e.key === "Shift") state.keys.add("Shift");
+
+    // Shortcut keys, but not while a dropdown or text box is in use
+    if (/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && state.running) {
+      e.preventDefault();
+      actions.togglePause();
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      actions.restart();
+    }
+  });
+  document.addEventListener("keyup", e => state.keys.delete(e.key));
+
+  // Pause automatically when the player switches windows or tabs
+  window.addEventListener("blur", () => { if (playing()) actions.pause(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playing()) actions.pause();
+  });
+}
+
+// Called every frame: move the light for any arrow keys being held.
+export function applyKeyboardMovement(dt) {
+  const k = state.keys;
+  let vx = 0, vy = 0;
+  if (k.has("ArrowLeft")) vx -= 1;
+  if (k.has("ArrowRight")) vx += 1;
+  if (k.has("ArrowUp")) vy -= 1;
+  if (k.has("ArrowDown")) vy += 1;
+  if (!vx && !vy) return;
+
+  // Divide by the length so diagonal moves aren't faster than straight ones
+  const len = Math.hypot(vx, vy);
+  const step = (k.has("Shift") ? LIGHT_SPEED_FAST : LIGHT_SPEED) * dt;
+  moveLight(state.light, state.light.x + (vx / len) * step, state.light.y + (vy / len) * step);
+}

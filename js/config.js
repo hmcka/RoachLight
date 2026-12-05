@@ -1,0 +1,31 @@
+// Tuning numbers for the game, all in one place.
+// Change a value here, save, and reload the page to see the effect.
+
+// Size of the game world. Everything is drawn in these units, then scaled to fit the screen.
+export const WIDTH = 960;
+export const HEIGHT = 600;
+
+// Floor
+export const TILE_SIZE = 60;
+
+// Flashlight
+export const LIGHT_SPEED = 400;        // pixels per second with the arrow keys
+export const LIGHT_SPEED_FAST = 700;   // ...while holding Shift
+export const ZAP_RADIUS = 0.8;         // a roach is zapped inside this fraction of the light's radius
+
+// Roaches
+export const ROACHES_AT_START = 3;
+export const ROACHES_MAX = 9;
+export const ROACH_ADD_EVERY = 10;     // seconds between adding one more roach to the floor
+export const ROACH_MIN_SPEED = 70;     // pixels per second, before the speed setting is applied
+export const ROACH_MAX_SPEED = 140;
+export const ROACH_FADE_TIME = 1.2;    // seconds a zapped roach stays visible
+
+// Screen reader score updates happen at most this often (seconds)
+export const ANNOUNCE_EVERY = 1.5;
+
+// Respect the "reduce motion" setting in the person's operating system
+export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Draw at higher resolution on sharp (high-DPI) screens, capped at 2x for speed
+export const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
