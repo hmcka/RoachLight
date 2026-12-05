@@ -1,0 +1,83 @@
+/* Lights On! — page styles.
+   Colors live in the variables below so the theme is easy to change in one place. */
+:root {
+  --bg: #111;
+  --panel: #1c1c1c;
+  --text: #f2f2f2;
+  --muted: #c8c8c8;
+  --accent: #ffd34d;
+  --focus: #66b3ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 12px; }
+
+/* ---------- Score / time bar ---------- */
+.hud {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  background: var(--panel); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px;
+}
+.stat { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--accent); }
+.stat.low span { color: #ff7a7a; }
+.spacer { flex: 1; }
+
+/* ---------- Buttons and dropdowns ---------- */
+button, select {
+  font: inherit; color: #111; background: var(--accent); border: 2px solid transparent;
+  border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+}
+button.secondary { background: #e6e6e6; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+select { background: #fff; font-weight: 400; padding: 4px 8px; }
+
+/* Clear outline for keyboard users */
+button:focus-visible, select:focus-visible, canvas:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+
+/* ---------- Game area ---------- */
+.stage { position: relative; }
+canvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
+  background: #000; border-radius: 8px; cursor: none; touch-action: none;
+}
+
+/* Start / pause / game-over screens that sit on top of the canvas */
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.82); border-radius: 8px; padding: 20px; text-align: center;
+}
+.overlay[hidden] { display: none; }
+.card { max-width: 520px; }
+.card h2 { margin-top: 0; font-size: 1.6rem; }
+.card p { color: var(--muted); }
+.big { font-size: 2.4rem; color: var(--accent); font-weight: 800; margin: 4px 0 12px; }
+
+/* ---------- Controls and settings panel ---------- */
+details { background: var(--panel); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+summary { cursor: pointer; font-weight: 700; }
+.settings {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin-top: 10px;
+}
+.settings label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.settings-note { margin-top: 10px; }
+kbd { background: #333; border: 1px solid #555; border-radius: 4px; padding: 0 5px; font-size: .9em; }
+ul.keys { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+
+/* Hidden on screen but still read by screen readers */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

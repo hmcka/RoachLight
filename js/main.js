@@ -1,0 +1,159 @@
+// Lights On! — the starting point.
+// This file connects the pieces, runs the game loop, and handles start / pause / end.
+//
+//   config.js   tuning numbers (speeds, sizes, counts)
+//   state.js    what the game remembers (score, time, roaches, light)
+//   floor.js    draws the tile floor
+//   roach.js    roach spawning, movement and drawing
+//   light.js    flashlight movement and the darkness effect
+//   input.js    mouse, trackpad and keyboard
+//   announce.js screen reader messages
+import { WIDTH, HEIGHT, ANNOUNCE_EVERY, pixelRatio } from "./config.js";
+import { state, resetState, saveBestScore } from "./state.js";
+import { createFloor } from "./floor.js";
+import { createRoach, targetRoachCount, updateRoach, drawRoach, isGone } from "./roach.js";
+import { createDarknessLayer, drawDarkness, isInBeam } from "./light.js";
+import { setupInput, applyKeyboardMovement } from "./input.js";
+import { announce, alert } from "./announce.js";
+
+// ---------- Page elements ----------
+const $ = id => document.getElementById(id);
+const canvas = $("game");
+const ctx = canvas.getContext("2d");
+
+// Draw at full sharpness on high-DPI screens
+canvas.width = WIDTH * pixelRatio;
+canvas.height = HEIGHT * pixelRatio;
+ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+const floor = createFloor();
+const darkness = createDarknessLayer();
+$("best").textContent = state.best;
+
+// ---------- Game loop ----------
+// requestAnimationFrame calls frame() before each screen refresh (about 60 times a second).
+let lastTime = performance.now();
+
+function frame(now) {
+  // dt = seconds since the last frame, capped so a hiccup can't make things jump
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (state.running && !state.paused) update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// Change the numbers: timer, roaches, score.
+function update(dt) {
+  applyKeyboardMovement(dt);
+
+  // Timer
+  const secondsBefore = Math.ceil(state.timeLeft);
+  state.timeLeft = Math.max(0, state.timeLeft - dt);
+  const secondsNow = Math.ceil(state.timeLeft);
+  if (secondsNow !== secondsBefore) showTime(secondsNow);
+  if (state.timeLeft <= 0) return endGame();
+
+  // Add roaches until there are enough on the floor
+  state.spawnTimer -= dt;
+  const alive = state.roaches.filter(r => !r.dead).length;
+  if (alive < targetRoachCount(state.length - state.timeLeft) && state.spawnTimer <= 0) {
+    state.roaches.push(createRoach(state.light, state.speedMultiplier));
+    state.spawnTimer = 0.4 + Math.random() * 0.8;
+  }
+
+  // Move roaches and zap any caught in the light
+  for (const r of state.roaches) {
+    updateRoach(r, dt, state.light);
+    if (!r.dead && isInBeam(state.light, r.x, r.y)) {
+      r.dead = true;
+      state.score++;
+      $("score").textContent = state.score;
+    }
+  }
+  state.roaches = state.roaches.filter(r => !isGone(r));
+
+  // Tell screen readers the score, but not more often than every ANNOUNCE_EVERY seconds
+  state.announceTimer -= dt;
+  if (state.score !== state.lastAnnouncedScore && state.announceTimer <= 0) {
+    announce(`Score ${state.score}`);
+    state.lastAnnouncedScore = state.score;
+    state.announceTimer = ANNOUNCE_EVERY;
+  }
+}
+
+// Paint the picture: floor, then roaches, then darkness on top.
+function draw() {
+  ctx.drawImage(floor, 0, 0, WIDTH, HEIGHT);
+  for (const r of state.roaches) drawRoach(ctx, r);
+  drawDarkness(ctx, darkness, state.light, state.darkness);
+}
+
+function showTime(seconds) {
+  $("time").textContent = seconds;
+  $("timeStat").classList.toggle("low", seconds <= 10);
+  if (seconds === 30 && state.length > 30) announce("30 seconds left.");
+  if (seconds === 10) announce("10 seconds left!");
+}
+
+// ---------- Start, pause, end ----------
+function readSettings() {
+  return {
+    length: Number($("gameLength").value),
+    lightSize: Number($("lightSize").value),
+    roachSpeed: Number($("roachSpeed").value),
+    darkness: Number($("darkness").value),
+  };
+}
+
+function startGame() {
+  resetState(readSettings());
+  $("score").textContent = "0";
+  $("time").textContent = state.length;
+  $("timeStat").classList.remove("low");
+  for (const id of ["startOverlay", "pauseOverlay", "endOverlay"]) $(id).hidden = true;
+  $("pauseBtn").disabled = false;
+  $("pauseBtn").textContent = "Pause";
+  canvas.focus();
+  alert(`Game started. ${state.length} seconds. Find the roaches!`);
+}
+
+function endGame() {
+  state.running = false;
+  state.over = true;
+  $("pauseBtn").disabled = true;
+  $("finalScore").textContent = `${state.score} roach${state.score === 1 ? "" : "es"}`;
+
+  const msg = saveBestScore() ? "New best score!" : `Best score: ${state.best}`;
+  $("best").textContent = state.best;
+  $("bestMsg").textContent = msg;
+  $("endOverlay").hidden = false;
+  $("againBtn").focus();
+  alert(`Time's up! You zapped ${state.score}. ${msg}`);
+}
+
+function setPaused(paused) {
+  if (!state.running || state.over) return;
+  state.paused = paused;
+  state.keys.clear();
+  $("pauseOverlay").hidden = !paused;
+  $("pauseBtn").textContent = paused ? "Resume" : "Pause";
+  if (paused) { $("resumeBtn").focus(); announce("Paused."); }
+  else { canvas.focus(); announce("Resumed."); }
+}
+
+// ---------- Wire it all up ----------
+setupInput(canvas, {
+  togglePause: () => setPaused(!state.paused),
+  pause: () => setPaused(true),
+  restart: startGame,
+});
+
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("restartBtn").addEventListener("click", startGame);
+$("resumeBtn").addEventListener("click", () => setPaused(false));
+$("pauseBtn").addEventListener("click", () => setPaused(!state.paused));
+
+$("startBtn").focus({ preventScroll: true });
+requestAnimationFrame(frame);
