@@ -3,10 +3,13 @@
 import {
   WIDTH, HEIGHT, reducedMotion,
   ROACHES_AT_START, ROACHES_MAX, ROACH_ADD_EVERY,
-  ROACH_MIN_SPEED, ROACH_MAX_SPEED, ROACH_FADE_TIME,
+  ROACH_MIN_SPEED, ROACH_MAX_SPEED, ROACH_FADE_TIME, ROACH_SCALE, X_MARK_SCALE,
 } from "./config.js";
 
 const EDGE = 20; // how far from the wall roaches turn around
+
+const ROACH_BODY = "#5a2e0e";      // live roach shell, also used for the "+1"
+const ROACH_BODY_DEAD = "#7a4a22"; // a little lighter once flipped over
 
 // Make a new roach just off one edge of the floor, heading roughly toward the middle.
 export function createRoach(light, speedMultiplier) {
@@ -27,7 +30,7 @@ export function createRoach(light, speedMultiplier) {
     x, y,
     heading: Math.atan2(HEIGHT / 2 - y, WIDTH / 2 - x) + (Math.random() - 0.5), // angle in radians
     speed: (ROACH_MIN_SPEED + Math.random() * (ROACH_MAX_SPEED - ROACH_MIN_SPEED)) * speedMultiplier,
-    size: 0.85 + Math.random() * 0.35,
+    size: (0.85 + Math.random() * 0.35) * ROACH_SCALE, // each roach is a slightly different size
     pause: 0,                     // seconds left standing still
     legPhase: Math.random() * 10, // drives the leg animation
     entering: true,               // still walking in from off-screen
@@ -118,7 +121,7 @@ export function drawRoach(ctx, r) {
   ctx.stroke();
 
   // Body
-  ctx.fillStyle = r.dead ? "#7a4a22" : "#5a2e0e";
+  ctx.fillStyle = r.dead ? ROACH_BODY_DEAD : ROACH_BODY;
   ctx.beginPath(); ctx.ellipse(-2, 0, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
 
   // Wing seam and head
@@ -134,14 +137,16 @@ export function drawRoach(ctx, r) {
   // Zapped marker: a white X (a shape, so it doesn't rely on color alone) and "+1"
   if (r.dead) {
     ctx.rotate(-r.heading); // keep the X and text upright
+    ctx.scale(1 / ROACH_SCALE, 1 / ROACH_SCALE); // undo ROACH_SCALE: only the roach is enlarged, not the X or "+1"
+    const arm = 8 * X_MARK_SCALE; // how far each arm of the X reaches from the center
     ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3 * X_MARK_SCALE; // thickness shrinks too, so the whole X scales evenly
     ctx.beginPath();
-    ctx.moveTo(-8, -8); ctx.lineTo(8, 8);
-    ctx.moveTo(8, -8); ctx.lineTo(-8, 8);
+    ctx.moveTo(-arm, -arm); ctx.lineTo(arm, arm);
+    ctx.moveTo(arm, -arm); ctx.lineTo(-arm, arm);
     ctx.stroke();
     if (!reducedMotion) {
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = ROACH_BODY; // dark brown stands out on the light tiles (white didn't)
       ctx.font = "bold 16px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("+1", 0, -18 - r.deadTime * 30); // floats upward

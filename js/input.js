@@ -21,6 +21,12 @@ function pointerToWorld(canvas, e) {
 export function setupInput(canvas, actions) {
   const playing = () => state.running && !state.paused;
 
+  // The "game area" is the score bar and the game floor (with its start/pause/end screens).
+  // Letter shortcuts only work when keyboard focus is in here. This meets WCAG 2.1.4:
+  // speech-input users can't trigger them by accident while elsewhere on the page.
+  const gameAreas = [canvas.closest(".stage"), document.querySelector(".hud")];
+  const focusInGame = () => gameAreas.some(area => area.contains(document.activeElement));
+
   // Mouse / trackpad: the light follows the pointer
   canvas.addEventListener("pointermove", e => {
     if (!playing()) return;
@@ -43,14 +49,17 @@ export function setupInput(canvas, actions) {
     }
     if (e.key === "Shift") state.keys.add("Shift");
 
-    // Shortcut keys, but not while a dropdown or text box is in use
-    if (/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    // Letter shortcuts (and Esc) only while focus is in the game area
+    if (!focusInGame()) return;
     if ((e.key === "p" || e.key === "P" || e.key === "Escape") && state.running) {
       e.preventDefault();
       actions.togglePause();
     } else if (e.key === "r" || e.key === "R") {
       e.preventDefault();
       actions.restart();
+    } else if (e.key === "m" || e.key === "M") {
+      e.preventDefault();
+      actions.toggleSound();
     }
   });
   document.addEventListener("keyup", e => state.keys.delete(e.key));

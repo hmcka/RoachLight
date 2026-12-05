@@ -7,6 +7,7 @@
 //   roach.js    roach spawning, movement and drawing
 //   light.js    flashlight movement and the darkness effect
 //   input.js    mouse, trackpad and keyboard
+//   audio.js    scuttling and zap sounds
 //   announce.js screen reader messages
 import { WIDTH, HEIGHT, ANNOUNCE_EVERY, LOW_TIME, pixelRatio } from "./config.js";
 import { state, resetState, saveBestScore } from "./state.js";
@@ -15,6 +16,10 @@ import { createRoach, targetRoachCount, updateRoach, drawRoach, isGone } from ".
 import { createDarknessLayer, drawDarkness, isInBeam } from "./light.js";
 import { setupInput, applyKeyboardMovement } from "./input.js";
 import { announce, alert } from "./announce.js";
+import {
+  initAudio, applySoundSettings, isSoundOn, setAudioPaused,
+  updateScuttle, stopScuttle, playZap,
+} from "./audio.js";
 
 // ---------- Page elements ----------
 const $ = id => document.getElementById(id);
@@ -69,9 +74,13 @@ function update(dt) {
       r.dead = true;
       state.score++;
       $("score").textContent = state.score;
+      playZap();
     }
   }
   state.roaches = state.roaches.filter(r => !isGone(r));
+
+  // The nearest live roach makes the scuttling sound
+  updateScuttle(nearestRoach(), state.light);
 
   // Tell screen readers the score, but not more often than every ANNOUNCE_EVERY seconds
   state.announceTimer -= dt;
@@ -80,6 +89,16 @@ function update(dt) {
     state.lastAnnouncedScore = state.score;
     state.announceTimer = ANNOUNCE_EVERY;
   }
+}
+
+function nearestRoach() {
+  let nearest = null, best = Infinity;
+  for (const r of state.roaches) {
+    if (r.dead) continue;
+    const d = Math.hypot(r.x - state.light.x, r.y - state.light.y);
+    if (d < best) { best = d; nearest = r; }
+  }
+  return nearest;
 }
 
 // Paint the picture: floor, then roaches, then darkness on top.
@@ -109,7 +128,24 @@ function readSettings() {
   };
 }
 
+// Sound settings take effect right away, not just at the next game
+function readSoundSettings() {
+  return {
+    enabled: $("sound").value === "on",
+    volume: Number($("volume").value),
+    stereo: $("soundDirection").value === "stereo",
+  };
+}
+
+function toggleSound() {
+  $("sound").value = isSoundOn() ? "off" : "on";
+  applySoundSettings(readSoundSettings());
+  announce(isSoundOn() ? "Sound on." : "Sound off.");
+}
+
 function startGame() {
+  initAudio(); // browsers only allow sound to start from a click or key press, like this one
+  applySoundSettings(readSoundSettings());
   resetState(readSettings());
   $("score").textContent = "0";
   $("time").textContent = state.length;
@@ -124,6 +160,7 @@ function startGame() {
 function endGame() {
   state.running = false;
   state.over = true;
+  stopScuttle();
   $("pauseBtn").disabled = true;
   $("finalScore").textContent = `${state.score} roach${state.score === 1 ? "" : "es"}`;
 
@@ -139,6 +176,7 @@ function setPaused(paused) {
   if (!state.running || state.over) return;
   state.paused = paused;
   state.keys.clear();
+  setAudioPaused(paused);
   $("pauseOverlay").hidden = !paused;
   $("pauseBtn").textContent = paused ? "Resume" : "Pause";
   if (paused) { $("resumeBtn").focus(); announce("Paused."); }
@@ -150,7 +188,12 @@ setupInput(canvas, {
   togglePause: () => setPaused(!state.paused),
   pause: () => setPaused(true),
   restart: startGame,
+  toggleSound,
 });
+
+for (const id of ["sound", "volume", "soundDirection"]) {
+  $(id).addEventListener("change", () => applySoundSettings(readSoundSettings()));
+}
 
 $("startBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", startGame);
