@@ -20,6 +20,23 @@ export const ROACH_ADD_EVERY = 10;     // seconds between adding one more roach 
 export const ROACH_MIN_SPEED = 70;     // pixels per second, before the speed setting is applied
 export const ROACH_MAX_SPEED = 140;
 export const ROACH_FADE_TIME = 1.2;    // seconds a zapped roach stays visible
+export const ROACH_SCALE = 1.2;        // roach drawing size: 1 = original, 1.2 = 20% bigger (the X and "+1" stay the same)
+export const X_MARK_SCALE = 0.85;      // size of the white X on a zapped roach (length and thickness): 1 = original, 0.85 = 85%
+
+// Sound: the nearest roach scuttles, louder as the light gets closer
+export const SCUTTLE_TICKS_PER_SEC = 28;    // how busy the scuttle sounds while a roach runs
+export const SCUTTLE_TICKS_STILL = 5;       // ...and while it's frozen in place (quiet, but still findable)
+export const SCUTTLE_PITCH = 2600;          // center pitch of the rustle, in hertz
+export const SCUTTLE_PITCH_OCTAVES = 1;     // how much higher/lower a roach at the top/bottom edge sounds
+export const SCUTTLE_MIN_VOLUME = 0.03;     // the farthest roach is still faintly audible
+export const SCUTTLE_MAX_VOLUME = 1.4;      // a roach right next to the light (above 1 = louder than the original)
+export const HEARING_DISTANCE = 900;        // beyond this distance, a roach is at minimum volume
+export const PAN_DISTANCE = 450;            // a roach this far left/right is fully in one ear
+// The sound when a roach is caught: a recorded slap from Pixabay (sounds/slap.mp3)
+export const ZAP_SOUND_FILE = "sounds/slap.mp3";
+export const ZAP_SOUND_START = 0.045;      // seconds of silence at the start of the file to skip
+export const ZAP_VOLUME = 0.4;             // the file is recorded very loud, so play it well below full
+export const ZAP_MUFFLE = 5000;            // soften sounds above this pitch (Hz); lower = more muffled
 
 // When this many seconds are left, the timer turns red and screen readers hear a warning
 export const LOW_TIME = 10;
