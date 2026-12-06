@@ -8,8 +8,26 @@ import {
 
 const EDGE = 20; // how far from the wall roaches turn around
 
-const ROACH_BODY = "#5a2e0e";      // live roach shell, also used for the "+1"
-const ROACH_BODY_DEAD = "#7a4a22"; // a little lighter once flipped over
+// The roach is a one-color silhouette: every part is drawn in the same color.
+const ROACH_COLOR = "#3a1c08";      // live roach, also used for the "+1"
+const ROACH_COLOR_DEAD = "#6a3f1b"; // a little lighter once zapped
+
+// Leg shapes for one side, front to back. Points are [forward, outward]; the other side mirrors them.
+const LEGS = [
+  // Kept close to the body (the body is 8 wide each side); legs that sprawl far out look like a spider.
+  { hip: [9, 6],  knee: [12, 11], ankle: [15, 14],  toe: [17, 15],  spines: false }, // front: angled out, then forward
+  { hip: [2, 6],  knee: [2, 12],  ankle: [-4, 15],  toe: [-6, 16],  spines: true },  // middle: out to the side
+  { hip: [-4, 6], knee: [-5, 12], ankle: [-14, 15], toe: [-19, 16], spines: true },  // back: trail back along the body
+];
+
+// Draw one straight piece of a leg.
+function segment(ctx, from, to, width) {
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+}
 
 // Make a new roach just off one edge of the floor, heading roughly toward the middle.
 export function createRoach(light, speedMultiplier) {
@@ -95,44 +113,63 @@ export function drawRoach(ctx, r) {
   if (r.dead) ctx.globalAlpha = Math.max(0, 1 - r.deadTime / ROACH_FADE_TIME);
 
   const wiggle = r.dead || r.pause > 0 ? 0 : Math.sin(r.legPhase) * 3;
-  const legSpread = r.dead ? 1.4 : 1; // legs splay out when flipped over
+  const legSpread = r.dead ? 1.3 : 1; // legs splay out when flipped over
 
-  // Legs: three on each side
-  ctx.strokeStyle = "#2b1608";
-  ctx.lineWidth = 1.6;
+  // Legs: three jointed legs on each side, drawn first so the body covers where they attach.
+  // Each leg is four points: hip → knee → ankle → toe (x = forward, y = out to the side).
+  const color = r.dead ? ROACH_COLOR_DEAD : ROACH_COLOR;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineCap = "round";
-  for (let i = -1; i <= 1; i++) {
-    const lx = i * 6;
-    const w = i % 2 === 0 ? wiggle : -wiggle;
+  ctx.lineJoin = "round";
+  LEGS.forEach((leg, pair) => {
     for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(lx, 0);
-      ctx.lineTo(lx + w * side + 2, side * 9 * legSpread);
-      ctx.lineTo(lx + w * side - 3, side * 15 * legSpread);
-      ctx.stroke();
+      // Roaches walk in "tripods": front and back legs on one side move with the middle leg
+      // on the other side. Swapping the wiggle's direction by pair and side does that.
+      const w = (pair === 1 ? wiggle : -wiggle) * side;
+      const [hip, knee, ankle, toe] = [
+        { x: leg.hip[0], y: leg.hip[1] * side },
+        { x: leg.knee[0] + w * 0.4, y: leg.knee[1] * side * legSpread },
+        { x: leg.ankle[0] + w, y: leg.ankle[1] * side * legSpread },
+        { x: leg.toe[0] + w * 1.2, y: leg.toe[1] * side * legSpread },
+      ];
+      // Thick upper leg, thinner lower leg, thinnest foot
+      segment(ctx, hip, knee, 2.6);
+      segment(ctx, knee, ankle, 2);
+      segment(ctx, ankle, toe, 1.2);
+      // Spines: short bristles sticking out along the lower leg
+      if (leg.spines) {
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const t of [0.3, 0.55, 0.8]) {
+          const x = knee.x + (ankle.x - knee.x) * t;
+          const y = knee.y + (ankle.y - knee.y) * t;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 2, y + 2.5 * side); // angled outward and back
+        }
+        ctx.stroke();
+      }
     }
-  }
+  });
 
-  // Antennae
-  ctx.lineWidth = 1;
+  // Antennae: long, thin whips that sweep out well past the head
+  const tipWiggle = wiggle * 0.6;
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.moveTo(14, -2); ctx.quadraticCurveTo(26, -10, 34, -6 + wiggle * 0.5);
-  ctx.moveTo(14, 2);  ctx.quadraticCurveTo(26, 10, 34, 6 - wiggle * 0.5);
+  for (const side of [-1, 1]) {
+    ctx.moveTo(17.5, 1.5 * side);
+    ctx.bezierCurveTo(26, 3 * side, 36, 12 * side, 52, (18 + tipWiggle) * side);
+  }
   ctx.stroke();
 
-  // Body
-  ctx.fillStyle = r.dead ? ROACH_BODY_DEAD : ROACH_BODY;
-  ctx.beginPath(); ctx.ellipse(-2, 0, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // Wings: a long oval making up most of the body
+  ctx.beginPath(); ctx.ellipse(-5, 0, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Wing seam and head
-  ctx.strokeStyle = "rgba(0,0,0,.45)";
-  ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(8, 0); ctx.stroke();
-  ctx.fillStyle = "#3a1c08";
-  ctx.beginPath(); ctx.ellipse(12, 0, 5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  // Head shield: a wide, flat plate behind the head (wider than it is long)
+  ctx.beginPath(); ctx.ellipse(10, 0, 4.5, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Shine on the shell
-  ctx.fillStyle = "rgba(255,220,180,.25)";
-  ctx.beginPath(); ctx.ellipse(-4, -3, 7, 2, -0.1, 0, Math.PI * 2); ctx.fill();
+  // Head: small, mostly tucked under the shield
+  ctx.beginPath(); ctx.ellipse(16, 0, 2.5, 3, 0, 0, Math.PI * 2); ctx.fill();
 
   // Zapped marker: a white X (a shape, so it doesn't rely on color alone) and "+1"
   if (r.dead) {
@@ -146,7 +183,7 @@ export function drawRoach(ctx, r) {
     ctx.moveTo(arm, -arm); ctx.lineTo(-arm, arm);
     ctx.stroke();
     if (!reducedMotion) {
-      ctx.fillStyle = ROACH_BODY; // dark brown stands out on the light tiles (white didn't)
+      ctx.fillStyle = ROACH_COLOR; // same dark brown as the roach; stands out on the light tiles
       ctx.font = "bold 16px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("+1", 0, -18 - r.deadTime * 30); // floats upward

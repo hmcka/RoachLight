@@ -20,7 +20,7 @@ export const ROACH_ADD_EVERY = 10;     // seconds between adding one more roach 
 export const ROACH_MIN_SPEED = 70;     // pixels per second, before the speed setting is applied
 export const ROACH_MAX_SPEED = 140;
 export const ROACH_FADE_TIME = 1.2;    // seconds a zapped roach stays visible
-export const ROACH_SCALE = 1.2;        // roach drawing size: 1 = original, 1.2 = 20% bigger (the X and "+1" stay the same)
+export const ROACH_SCALE = 1.38;       // roach drawing size: 1 = original, 1.38 = 38% bigger (the X and "+1" stay the same)
 export const X_MARK_SCALE = 0.85;      // size of the white X on a zapped roach (length and thickness): 1 = original, 0.85 = 85%
 
 // Sound: the nearest roach scuttles, louder as the light gets closer
