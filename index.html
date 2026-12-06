@@ -1,129 +1,192 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lights On! — a roach-zapping game</title>
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/main.js"></script>
-</head>
-<body>
-<main class="wrap">
-  <h1>Lights On!</h1>
-  <p class="sub">Roaches are scurrying around a dark kitchen floor. Shine your flashlight on them to zap them before time runs out.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lights On! — a roach-zapping game</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Lights On!</h1>
+      <p class="sub">
+        Roaches are scurrying around a dark kitchen floor. Shine your flashlight
+        on them to zap them before time runs out.
+      </p>
 
-  <div class="hud" role="group" aria-label="Game status">
-    <div class="stat">Score: <span id="score">0</span></div>
-    <div class="stat" id="timeStat">Time: <span id="time">60</span>s</div>
-    <div class="stat">Best: <span id="best">0</span></div>
-    <div class="spacer"></div>
-    <button id="pauseBtn" class="secondary" type="button" disabled>Pause</button>
-    <button id="restartBtn" type="button">Restart</button>
-  </div>
-
-  <div class="stage">
-    <canvas id="game" width="960" height="600" tabindex="0" role="application"
-      aria-roledescription="game"
-      aria-label="Game floor. Move the flashlight with the mouse, trackpad, or arrow keys. Listen for the nearest roach's scuttling. Press P to pause, M for sound on or off."
-      aria-describedby="controlsHelp"></canvas>
-
-    <div class="overlay" id="startOverlay">
-      <div class="card">
-        <h2>Ready to hunt?</h2>
-        <p>Move your flashlight with the <strong>mouse or trackpad</strong>, or with the <strong>arrow keys</strong>.
-          Any roach caught in the light is zapped for 1 point.</p>
-        <p>Listen, too: the nearest roach scuttles louder as your light gets closer.
-          With headphones, you'll hear which side it's on. A higher sound means it's above your light, and a lower sound means it's below.
-          Press <kbd>M</kbd> or use the Sound setting below to turn sound off or on.</p>
-        <button id="startBtn" type="button">Start game</button>
+      <div class="hud" role="group" aria-label="Game status">
+        <div class="stat">Score: <span id="score">0</span></div>
+        <div class="stat" id="timeStat">Time: <span id="time">60</span>s</div>
+        <div class="stat">Best: <span id="best">0</span></div>
+        <div class="spacer"></div>
+        <button id="pauseBtn" class="secondary" type="button" disabled>
+          Pause
+        </button>
+        <button id="restartBtn" type="button">Restart</button>
       </div>
-    </div>
 
-    <div class="overlay" id="pauseOverlay" hidden>
-      <div class="card">
-        <h2>Paused</h2>
-        <button id="resumeBtn" type="button">Resume</button>
+      <div class="stage">
+        <canvas
+          id="game"
+          width="960"
+          height="600"
+          tabindex="0"
+          role="application"
+          aria-roledescription="game"
+          aria-label="Game floor. Move the flashlight with the mouse, trackpad, or arrow keys. Listen for the nearest roach's scuttling. Press P to pause, M for sound on or off."
+          aria-describedby="controlsHelp"
+        ></canvas>
+
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <h2>Ready to hunt?</h2>
+            <p>
+              Move your flashlight with the <strong>mouse or trackpad</strong>,
+              or with the <strong>arrow keys</strong>. Any roach caught in the
+              light is zapped for 1 point.
+            </p>
+            <p>
+              Listen, too: the nearest roach scuttles louder as your light gets
+              closer. With headphones, you'll hear which side it's on. A higher
+              sound means it's above your light, and a lower sound means it's
+              below. Press <kbd>M</kbd> or use the Sound setting below to turn
+              sound off or on.
+            </p>
+            <button id="startBtn" type="button">Start game</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <div class="card">
+            <h2>Paused</h2>
+            <button id="resumeBtn" type="button">Resume</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="endOverlay" hidden>
+          <div class="card">
+            <h2>Time's up!</h2>
+            <p>You zapped</p>
+            <div class="big" id="finalScore">0</div>
+            <p id="bestMsg"></p>
+            <button id="againBtn" type="button">Play again</button>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="overlay" id="endOverlay" hidden>
-      <div class="card">
-        <h2>Time's up!</h2>
-        <p>You zapped</p>
-        <div class="big" id="finalScore">0</div>
-        <p id="bestMsg"></p>
-        <button id="againBtn" type="button">Play again</button>
-      </div>
-    </div>
-  </div>
+      <h2>Controls and Settings</h2>
+      <details id="controlsHelp" open>
+        <summary>Show or hide</summary>
+        <div class="controls-grid">
+          <div class="controls-section controls-keys">
+            <h3>General Instructions</h3>
+            <ul class="keys">
+              <li>Mouse or trackpad: the light follows your pointer.</li>
+              <li>
+                <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>: move the
+                light (hold <kbd>Shift</kbd> to move faster).
+              </li>
+              <li>
+                <kbd>P</kbd> or <kbd>Esc</kbd>: pause or resume. <kbd>R</kbd>:
+                restart. <kbd>M</kbd>: sound on or off. These keys work when the
+                game or its buttons have keyboard focus.
+              </li>
+              <li>
+                Sound: the nearest roach scuttles louder as your light gets
+                closer. Higher pitch means it's above the light, lower means
+                below. Headphones are recommended for hearing whether it's to
+                the left or right.
+              </li>
+              <li>
+                The game pauses automatically if you switch to another window or
+                tab.
+              </li>
+            </ul>
+          </div>
 
-  <details id="controlsHelp" open>
-    <summary>Controls and settings</summary>
-    <ul class="keys">
-      <li>Mouse or trackpad: the light follows your pointer.</li>
-      <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>: move the light (hold <kbd>Shift</kbd> to move faster).</li>
-      <li><kbd>P</kbd> or <kbd>Esc</kbd>: pause or resume. <kbd>R</kbd>: restart. <kbd>M</kbd>: sound on or off.
-        These keys work when the game or its buttons have keyboard focus.</li>
-      <li>Sound: the nearest roach scuttles louder as your light gets closer. Higher pitch means it's above the light, lower means below.
-        Headphones are recommended for hearing whether it's to the left or right.</li>
-      <li>The game pauses automatically if you switch to another window or tab.</li>
-    </ul>
-    <div class="settings">
-      <label>Flashlight size
-        <select id="lightSize">
-          <option value="70">Small (harder)</option>
-          <option value="95" selected>Medium</option>
-          <option value="130">Large (easier)</option>
-        </select>
-      </label>
-      <label>Roach speed
-        <select id="roachSpeed">
-          <option value="0.6">Slow</option>
-          <option value="1" selected>Normal</option>
-          <option value="1.4">Fast</option>
-        </select>
-      </label>
-      <label>Game length
-        <select id="gameLength">
-          <option value="30">30 seconds</option>
-          <option value="60" selected>60 seconds</option>
-          <option value="90">90 seconds</option>
-          <option value="120">2 minutes</option>
-        </select>
-      </label>
-      <label>Darkness
-        <select id="darkness">
-          <option value="1" selected>Pitch black</option>
-          <option value="0.9">Very dark</option>
-          <option value="0.75">Dim (easier to see)</option>
-        </select>
-      </label>
-      <label>Sound
-        <select id="sound">
-          <option value="on" selected>On</option>
-          <option value="off">Off</option>
-        </select>
-      </label>
-      <label>Volume
-        <select id="volume">
-          <option value="0.3">Low</option>
-          <option value="0.6" selected>Medium</option>
-          <option value="1">High</option>
-        </select>
-      </label>
-      <label>Sound direction
-        <select id="soundDirection">
-          <option value="stereo" selected>Left and right (stereo)</option>
-          <option value="mono">Same in both ears</option>
-        </select>
-      </label>
-    </div>
-    <p class="sub settings-note">Sound settings apply right away. Other settings apply when a new game starts.</p>
-  </details>
+          <div class="controls-section controls-dropdown">
+            <h3>Sound Settings</h3>
+            <div class="settings">
+              <label
+                >Sound
+                <select id="sound">
+                  <option value="on" selected>On</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <label
+                >Volume
+                <select id="volume">
+                  <option value="0.3">Low</option>
+                  <option value="0.6" selected>Medium</option>
+                  <option value="1">High</option>
+                </select>
+              </label>
+              <label
+                >Sound direction
+                <select id="soundDirection">
+                  <option value="stereo" selected>
+                    Left and right (stereo)
+                  </option>
+                  <option value="mono">Same in both ears</option>
+                </select>
+              </label>
+              <p class="sub settings-note">
+                Sound settings apply right away. Other settings apply when a new
+                game starts.
+              </p>
+            </div>
+          </div>
 
-  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-  <div id="alerter" class="sr-only" role="alert"></div>
-</main>
+          <div class="controls-section controls-dropdown">
+            <h3>Challenge Levels</h3>
+            <div class="settings">
+              <label
+                >Flashlight size
+                <select id="lightSize">
+                  <option value="70">Small (harder)</option>
+                  <option value="95" selected>Medium</option>
+                  <option value="130">Large (easier)</option>
+                </select>
+              </label>
+              <label
+                >Game length
+                <select id="gameLength">
+                  <option value="30">30 seconds</option>
+                  <option value="60" selected>60 seconds</option>
+                  <option value="90">90 seconds</option>
+                  <option value="120">2 minutes</option>
+                </select>
+              </label>
+              <label
+                >Roach speed
+                <select id="roachSpeed">
+                  <option value="0.6">Slow</option>
+                  <option value="1" selected>Normal</option>
+                  <option value="1.4">Fast</option>
+                </select>
+              </label>
+              <label
+                >Darkness
+                <select id="darkness">
+                  <option value="1" selected>Pitch black</option>
+                  <option value="0.9">Very dark</option>
+                  <option value="0.75">Dim (easier to see)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+      </details>
 
-</body>
+      <div
+        id="announcer"
+        class="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+      <div id="alerter" class="sr-only" role="alert"></div>
+    </main>
+  </body>
 </html>
