@@ -1,8 +1,8 @@
 // Messages for screen readers. The two target elements are visually hidden
 // (see .sr-only in style.css) but screen readers read out whatever text is put in them.
 //
-// announce(): polite — read when the screen reader is free (score, time warnings).
-// alert():    urgent — read right away (game start and end).
+// announce(): polite — read when the screen reader is free (score, pause, sound on/off).
+// alert():    urgent — read right away (game start and end, time warnings).
 
 function speak(id, text) {
   const el = document.getElementById(id);

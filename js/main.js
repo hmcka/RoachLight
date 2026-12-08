@@ -9,7 +9,10 @@
 //   input.js    mouse, trackpad and keyboard
 //   audio.js    scuttling and zap sounds
 //   announce.js screen reader messages
-import { WIDTH, HEIGHT, ANNOUNCE_EVERY, LOW_TIME, pixelRatio } from "./config.js";
+import {
+  WIDTH, HEIGHT, ANNOUNCE_EVERY, LOW_TIME, pixelRatio,
+  ROACH_SPAWN_DELAY_MIN, ROACH_SPAWN_DELAY_MAX,
+} from "./config.js";
 import { state, resetState, saveBestScore } from "./state.js";
 import { createFloor } from "./floor.js";
 import { createRoach, targetRoachCount, updateRoach, drawRoach, isGone } from "./roach.js";
@@ -64,7 +67,7 @@ function update(dt) {
   const alive = state.roaches.filter(r => !r.dead).length;
   if (alive < targetRoachCount(state.length - state.timeLeft) && state.spawnTimer <= 0) {
     state.roaches.push(createRoach(state.light, state.speedMultiplier));
-    state.spawnTimer = 0.4 + Math.random() * 0.8;
+    state.spawnTimer = ROACH_SPAWN_DELAY_MIN + Math.random() * (ROACH_SPAWN_DELAY_MAX - ROACH_SPAWN_DELAY_MIN);
   }
 
   // Move roaches and zap any caught in the light

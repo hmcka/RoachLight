@@ -4,6 +4,7 @@ import {
   WIDTH, HEIGHT, reducedMotion,
   ROACHES_AT_START, ROACHES_MAX, ROACH_ADD_EVERY,
   ROACH_MIN_SPEED, ROACH_MAX_SPEED, ROACH_FADE_TIME, ROACH_SCALE, X_MARK_SCALE,
+  ROACH_FREEZE_CHANCE, ROACH_FREEZE_MIN, ROACH_FREEZE_MAX, ROACH_FLEE_DISTANCE, ROACH_FLEE_TURN,
 } from "./config.js";
 
 const EDGE = 20; // how far from the wall roaches turn around
@@ -76,16 +77,18 @@ export function updateRoach(r, dt, light) {
   r.heading += (Math.random() - 0.5) * 4 * dt;
 
   // Now and then, freeze for a moment like a real roach
-  if (Math.random() < 0.25 * dt) r.pause = 0.3 + Math.random() * 0.9;
+  if (Math.random() < ROACH_FREEZE_CHANCE * dt) {
+    r.pause = ROACH_FREEZE_MIN + Math.random() * (ROACH_FREEZE_MAX - ROACH_FREEZE_MIN);
+  }
 
   // Steer away from the light when it's near
   const dx = r.x - light.x, dy = r.y - light.y;
   const dist = Math.hypot(dx, dy);
-  if (dist < light.r * 2.2 && dist > 1) {
+  if (dist < light.r * ROACH_FLEE_DISTANCE && dist > 1) {
     const away = Math.atan2(dy, dx);
     let turn = away - r.heading;
     turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // shortest way around the circle
-    r.heading += turn * 1.2 * dt;
+    r.heading += turn * ROACH_FLEE_TURN * dt;
   }
 
   // Step forward
