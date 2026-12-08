@@ -17,8 +17,15 @@ export const ZAP_RADIUS = 0.8;         // a roach is zapped inside this fraction
 export const ROACHES_AT_START = 3;
 export const ROACHES_MAX = 9;
 export const ROACH_ADD_EVERY = 10;     // seconds between adding one more roach to the floor
+export const ROACH_SPAWN_DELAY_MIN = 0.4; // seconds to wait before the next roach walks in (a random time
+export const ROACH_SPAWN_DELAY_MAX = 1.2; // between these two), so they don't all arrive at once
 export const ROACH_MIN_SPEED = 70;     // pixels per second, before the speed setting is applied
 export const ROACH_MAX_SPEED = 140;
+export const ROACH_FREEZE_CHANCE = 0.25; // how often a roach stops still: about once every 4 seconds of running
+export const ROACH_FREEZE_MIN = 0.3;   // seconds a frozen roach stays still (a random time between these two)
+export const ROACH_FREEZE_MAX = 1.2;
+export const ROACH_FLEE_DISTANCE = 2.2; // roaches start turning away when the light is this many light-radiuses away
+export const ROACH_FLEE_TURN = 1.2;    // how sharply they turn away: higher = harder to catch
 export const ROACH_FADE_TIME = 1.2;    // seconds a zapped roach stays visible
 export const ROACH_SCALE = 1.38;       // roach drawing size: 1 = original, 1.38 = 38% bigger (the X and "+1" stay the same)
 export const X_MARK_SCALE = 0.85;      // size of the white X on a zapped roach (length and thickness): 1 = original, 0.85 = 85%

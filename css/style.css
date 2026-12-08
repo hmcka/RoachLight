@@ -6,7 +6,16 @@
   --text: #f2f2f2;
   --muted: #c8c8c8;
   --accent: #ffd34d;
+  --on-accent: #111; /* text on yellow buttons */
+  --secondary: #e6e6e6; /* Pause button */
+  --field: #fff; /* dropdown background */
   --focus: #66b3ff;
+  --low-time: #ff7a7a; /* timer when time is running out */
+  --border: #ccc;
+  --kbd-bg: #333;
+  --kbd-border: #555;
+  --canvas-bg: #000;
+  --overlay: rgba(0, 0, 0, 0.82); /* start / pause / end screens */
 }
 
 * {
@@ -62,7 +71,7 @@ h1 {
   color: var(--accent);
 }
 .stat.low span {
-  color: #ff7a7a;
+  color: var(--low-time);
 }
 .spacer {
   flex: 1;
@@ -72,7 +81,7 @@ h1 {
 button,
 select {
   font: inherit;
-  color: #111;
+  color: var(--on-accent);
   background: var(--accent);
   border: 2px solid transparent;
   border-radius: 6px;
@@ -81,14 +90,14 @@ select {
   font-weight: 600;
 }
 button.secondary {
-  background: #e6e6e6;
+  background: var(--secondary);
 }
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 select {
-  background: #fff;
+  background: var(--field);
   font-weight: 400;
   padding: 4px 8px;
 }
@@ -110,7 +119,7 @@ canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  background: #000;
+  background: var(--canvas-bg);
   border-radius: 8px;
   cursor: none;
   touch-action: none;
@@ -123,7 +132,7 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.82);
+  background: var(--overlay);
   border-radius: 8px;
   padding: 20px;
   text-align: center;
@@ -160,44 +169,19 @@ summary {
   font-weight: 700;
 }
 .controls-grid {
-  background: var(--panel);
-  border-radius: 8px;
   padding: 10px 14px;
   display: grid;
   gap: 1rem;
-  /* grid-template-columns: 1fr 2fr;
-  grid-template-rows: 1fr 1fr; */
 }
 
+/* Each box inside the panel: General Instructions, Sound Settings, Challenge Levels */
 .controls-section {
-  background: whitesmoke;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 14px;
   container-type: inline-size;
 }
-
-.controls-keys {
-  background: var(--bg);
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 10px 14px;
-}
-
-.controls-dropdown {
-  background: var(--bg);
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 10px 14px;
-  /*max-height: 300px;
-  /*max-width: 550px;*/
-}
-/* .controls-game {
-  background: darkgreen;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 10px 14px;
-  /*max-width: 650px;
-} */
 
 /* Wider screens: keys on the left, sound and game stacked on the right */
 @media (min-width: 920px) {
@@ -212,7 +196,6 @@ summary {
 
 .settings {
   display: grid;
-  /* grid-template-columns: repeat(2, minmax(200px, 1fr)); */
   gap: 12px;
   margin-top: 10px;
 
@@ -231,8 +214,8 @@ summary {
   margin-top: 10px;
 }
 kbd {
-  background: #333;
-  border: 1px solid #555;
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
   border-radius: 4px;
   padding: 0 5px;
   font-size: 0.9em;

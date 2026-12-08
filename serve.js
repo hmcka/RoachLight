@@ -1,4 +1,4 @@
-// Tiny local static server for previewing the game: node RoachLight/serve.js
+// Tiny local static server for previewing the game. From this folder, run: node serve.js
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
