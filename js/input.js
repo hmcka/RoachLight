@@ -1,7 +1,7 @@
-// Mouse, trackpad and keyboard.
-// Input only records what the player wants (where the pointer is, which keys are held);
-// the game loop in main.js does the actual moving each frame.
-import { WIDTH, HEIGHT, LIGHT_SPEED, LIGHT_SPEED_FAST } from "./config.js";
+// Mouse, trackpad, touch and keyboard.
+// The pointer and touch move the light directly. For the arrow keys, input only records
+// which keys are held; the game loop in main.js does that moving each frame.
+import { WIDTH, HEIGHT, LIGHT_SPEED, LIGHT_SPEED_FAST, TOUCH_DRAG_SPEED } from "./config.js";
 import { state } from "./state.js";
 import { moveLight } from "./light.js";
 
@@ -27,18 +27,45 @@ export function setupInput(canvas, actions) {
   const gameAreas = [canvas.closest(".stage"), document.querySelector(".hud")];
   const focusInGame = () => gameAreas.some(area => area.contains(document.activeElement));
 
-  // Mouse / trackpad: the light follows the pointer
-  canvas.addEventListener("pointermove", e => {
-    if (!playing()) return;
-    const p = pointerToWorld(canvas, e);
-    moveLight(state.light, p.x, p.y);
-  });
+  // Touch works like a trackpad: the finger can be anywhere on the floor, and the light
+  // moves by however far the finger drags. (If the light sat under the finger, the finger
+  // would hide it on a small screen.) `drag` remembers the finger's last position.
+  let drag = null;
+
   canvas.addEventListener("pointerdown", e => {
     canvas.focus();
+    if (e.pointerType === "touch") {
+      // Follow one finger only; ignore a second finger while the first is down
+      if (!drag) drag = { id: e.pointerId, ...pointerToWorld(canvas, e) };
+      return;
+    }
+    // Mouse, trackpad and pen: the light jumps to the pointer
     if (!playing()) return;
     const p = pointerToWorld(canvas, e);
     moveLight(state.light, p.x, p.y);
   });
+
+  canvas.addEventListener("pointermove", e => {
+    const p = pointerToWorld(canvas, e);
+    if (e.pointerType === "touch") {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (playing()) {
+        moveLight(
+          state.light,
+          state.light.x + (p.x - drag.x) * TOUCH_DRAG_SPEED,
+          state.light.y + (p.y - drag.y) * TOUCH_DRAG_SPEED,
+        );
+      }
+      drag.x = p.x;
+      drag.y = p.y;
+      return;
+    }
+    if (playing()) moveLight(state.light, p.x, p.y);
+  });
+
+  const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
 
   document.addEventListener("keydown", e => {
     // Arrow keys move the light only when the game area has keyboard focus,
@@ -68,6 +95,13 @@ export function setupInput(canvas, actions) {
   window.addEventListener("blur", () => { if (playing()) actions.pause(); });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && playing()) actions.pause();
+  });
+
+  // ...and when a phone or tablet is turned. Turning it takes a moment and the
+  // player loses their grip, so the clock shouldn't keep running.
+  matchMedia("(orientation: portrait)").addEventListener("change", () => {
+    drag = null;
+    if (playing()) actions.pause();
   });
 }
 

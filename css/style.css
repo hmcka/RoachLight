@@ -16,6 +16,13 @@
   --kbd-border: #555;
   --canvas-bg: #000;
   --overlay: rgba(0, 0, 0, 0.82); /* start / pause / end screens */
+
+  /* Spacing scale for padding, margins and gaps. rem, so spacing grows with the text. */
+  --space-1: 0.25rem; /* 4px at the default text size */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
 }
 
 * {
@@ -28,7 +35,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    16px/1.5 system-ui,
+    100%/1.5 system-ui,
     -apple-system,
     "Segoe UI",
     Roboto,
@@ -36,18 +43,18 @@ body {
 }
 
 .wrap {
-  max-width: 1000px;
+  max-width: 62.5rem;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4);
 }
 h1 {
   font-size: 1.6rem;
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   text-align: center;
 }
 .sub {
   color: var(--muted);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   text-align: center;
 }
 
@@ -55,12 +62,12 @@ h1 {
 .hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
   background: var(--panel);
   border-radius: 8px;
-  padding: 10px 14px;
-  margin-bottom: 10px;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 .stat {
   font-size: 1.25rem;
@@ -85,7 +92,7 @@ select {
   background: var(--accent);
   border: 2px solid transparent;
   border-radius: 6px;
-  padding: 6px 14px;
+  padding: 0.5em 1em; /* em: grows with the button's own text */
   cursor: pointer;
   font-weight: 600;
 }
@@ -99,7 +106,7 @@ button:disabled {
 select {
   background: var(--field);
   font-weight: 400;
-  padding: 4px 8px;
+  padding: 0.25em 0.5em;
 }
 
 /* Clear outline for keyboard users */
@@ -122,26 +129,31 @@ canvas {
   background: var(--canvas-bg);
   border-radius: 8px;
   cursor: none;
-  touch-action: none;
+  touch-action: none; /* a finger drag moves the light instead of scrolling the page */
+  user-select: none; /* no text-selection or "save image" menu on a long press */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-/* Start / pause / game-over screens that sit on top of the canvas */
+/* Start / pause / game-over screens that sit on top of the canvas.
+   On a small screen the card can be taller than the floor, so the screen scrolls.
+   margin: auto (not align-items: center) centers the card while keeping its top reachable. */
 .overlay {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow-y: auto;
   background: var(--overlay);
   border-radius: 8px;
-  padding: 20px;
+  padding: var(--space-5);
   text-align: center;
 }
 .overlay[hidden] {
   display: none;
 }
 .card {
-  max-width: 520px;
+  max-width: 32.5rem;
+  margin: auto;
 }
 .card h2 {
   margin-top: 0;
@@ -154,24 +166,24 @@ canvas {
   font-size: 2.4rem;
   color: var(--accent);
   font-weight: 800;
-  margin: 4px 0 12px;
+  margin: var(--space-1) 0 var(--space-3);
 }
 
 /* ---------- Controls and settings panel ---------- */
 details {
   background: var(--panel);
   border-radius: 8px;
-  padding: 10px 14px;
-  margin-top: 12px;
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
 }
 summary {
   cursor: pointer;
   font-weight: 700;
 }
 .controls-grid {
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 /* Each box inside the panel: General Instructions, Sound Settings, Challenge Levels */
@@ -179,12 +191,12 @@ summary {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
   container-type: inline-size;
 }
 
 /* Wider screens: keys on the left, sound and game stacked on the right */
-@media (min-width: 920px) {
+@media (min-width: 57.5rem) {
   .controls-grid {
     grid-template-columns: 1fr 2fr;
     grid-template-rows: 1fr 1fr;
@@ -196,34 +208,168 @@ summary {
 
 .settings {
   display: grid;
-  gap: 12px;
-  margin-top: 10px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 
-  @container (width > 500px) {
-    grid-template-columns: repeat(2, minmax(200px, 1fr));
+  @container (width > 31.25rem) {
+    grid-template-columns: repeat(2, minmax(12.5rem, 1fr));
   }
 }
 
 .settings label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   color: var(--muted);
 }
 .settings-note {
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 kbd {
   background: var(--kbd-bg);
   border: 1px solid var(--kbd-border);
   border-radius: 4px;
-  padding: 0 5px;
+  padding: 0 0.25em;
   font-size: 0.9em;
 }
 ul.keys {
-  margin: 8px 0 0;
-  padding-left: 20px;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
   color: var(--muted);
+}
+
+/* ---------- Phones and tablets ---------- */
+/* "hover: none and pointer: coarse" means the main way to point is a finger:
+   phones and tablets, but not touchscreen laptops (they also have a mouse or trackpad). */
+
+/* Instructions written for the device in hand */
+.for-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .for-touch {
+    display: block;
+  }
+  .for-pointer {
+    display: none;
+  }
+}
+
+/* Any touch screen: buttons and dropdowns at least 44px (2.75rem) tall, easy to hit with a finger */
+@media (any-pointer: coarse) {
+  button,
+  select {
+    min-height: 2.75rem;
+  }
+  summary {
+    padding-block: var(--space-2);
+  }
+}
+button {
+  touch-action: manipulation; /* no double-tap zoom delay on buttons */
+}
+
+/* Phone held upright: suggest turning it. The game still works this way (WCAG 1.3.4). */
+.rotate-hint {
+  display: none;
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) and (max-width: 40rem) {
+  .rotate-hint {
+    display: block;
+  }
+}
+
+/* Phone held sideways (short and wide): the floor fills the screen's height.
+   Two columns: title and score bar on the left; the floor, then Controls and Settings, on the right.
+     | title     | floor    |
+     | score bar | floor    |
+     |           | controls |
+   The right column is never wider than the floor can be without getting taller than the
+   screen (the floor is 16:10, so width = height × 1.6). That keeps the controls the same
+   width as the floor. dvh ("dynamic viewport height") allows for a phone's browser bar;
+   the vh line before it is the fallback for older browsers. */
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .wrap {
+    max-width: none;
+    padding: var(--space-2);
+    display: grid;
+    grid-template-columns: auto minmax(0, calc((100vh - 2 * var(--space-2)) * 1.6));
+    grid-template-columns: auto minmax(0, calc((100dvh - 2 * var(--space-2)) * 1.6));
+    /* 1fr: the score bar's row takes up the floor's leftover height, so the title stays at the top */
+    grid-template-rows: auto 1fr;
+    justify-content: center;
+    gap: var(--space-2);
+    align-items: start;
+  }
+  /* min-content: as narrow as the longest word, so "Lights On!" breaks onto two lines
+     and can stay full size without widening the column */
+  h1 {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    width: min-content;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .hud {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .wrap > h2,
+  details {
+    grid-column: 2;
+  }
+
+  /* Intro: hidden on screen (no room) but still read by screen readers */
+  .wrap > .sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1); /* tight: this column is short on a sideways phone */
+    padding: var(--space-2);
+    margin: 0;
+  }
+  .hud .spacer {
+    display: none;
+  }
+  .stat {
+    font-size: 1rem;
+  }
+}
+
+/* Small screens: tighter start / pause / end screens so more fits on the floor */
+@media (max-width: 40rem), (max-height: 31.25rem) {
+  .overlay {
+    padding: var(--space-3);
+  }
+  .card h2 {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-1);
+  }
+  .card p {
+    font-size: 0.9rem;
+    margin: var(--space-1) 0 var(--space-2);
+  }
+  .big {
+    font-size: 1.75rem;
+  }
 }
 
 /* Hidden on screen but still read by screen readers */
