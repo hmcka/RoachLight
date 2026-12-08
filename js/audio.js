@@ -50,6 +50,10 @@ export function initAudio() {
   if (!AudioEngine) return; // very old browser: the game still works, just silently
   ctx = new AudioEngine();
 
+  // iPhone and iPad: treat this as playback, like a music app, so the phone's
+  // silent switch doesn't mute the game. Other browsers don't have audioSession.
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+
   master = ctx.createGain();
   master.connect(ctx.destination);
 

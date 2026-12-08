@@ -11,7 +11,8 @@ export const TILE_SIZE = 60;
 // Flashlight
 export const LIGHT_SPEED = 400;        // pixels per second with the arrow keys
 export const LIGHT_SPEED_FAST = 700;   // ...while holding Shift
-export const ZAP_RADIUS = 0.8;         // a roach is zapped inside this fraction of the light's radius
+export const TOUCH_DRAG_SPEED = 1.5;   // touch: the light moves this many times as far as the finger drags
+export const ZAP_RADIUS = 0.8;        // a roach is zapped inside this fraction of the light's radius
 
 // Roaches
 export const ROACHES_AT_START = 3;

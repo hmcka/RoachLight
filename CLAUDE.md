@@ -18,6 +18,6 @@ You are an expert technical writer and developer for this project.
 ## Boundaries
 
 - **Always do:** Build with good accessibility and coding practices. Build responsively, from smaller screens to larger screens.
-- **Prefer:** Use pixels sparingly in CSS (e.g. for the base font size), and use `rem` and `em` everywhere else. Review project files periodically to remove technical debt.
+- **Prefer:** Use `rem` and `em` in CSS. Keep pixels only for borders, outlines, corner rounding and the 1px screen-reader-only pattern. Set the base font size as `100%`, never in pixels, so the player's browser text-size setting still works. Review project files periodically to remove technical debt.
 - **Ask first:** Before making major changes to the files that make the game run (HTML, CSS, JavaScript). `project-notes.md` can be updated at any time without asking.
 - **Never do:** Commit secrets.

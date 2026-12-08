@@ -6,7 +6,7 @@
 //   floor.js    draws the tile floor
 //   roach.js    roach spawning, movement and drawing
 //   light.js    flashlight movement and the darkness effect
-//   input.js    mouse, trackpad and keyboard
+//   input.js    mouse, trackpad, touch and keyboard
 //   audio.js    scuttling and zap sounds
 //   announce.js screen reader messages
 import {
@@ -140,15 +140,21 @@ function readSoundSettings() {
   };
 }
 
+// Apply the sound dropdowns and keep the Sound button's label matching them
+function updateSound() {
+  applySoundSettings(readSoundSettings());
+  $("soundBtn").textContent = isSoundOn() ? "Sound: On" : "Sound: Off";
+}
+
 function toggleSound() {
   $("sound").value = isSoundOn() ? "off" : "on";
-  applySoundSettings(readSoundSettings());
+  updateSound();
   announce(isSoundOn() ? "Sound on." : "Sound off.");
 }
 
 function startGame() {
   initAudio(); // browsers only allow sound to start from a click or key press, like this one
-  applySoundSettings(readSoundSettings());
+  updateSound();
   resetState(readSettings());
   $("score").textContent = "0";
   $("time").textContent = state.length;
@@ -195,8 +201,9 @@ setupInput(canvas, {
 });
 
 for (const id of ["sound", "volume", "soundDirection"]) {
-  $(id).addEventListener("change", () => applySoundSettings(readSoundSettings()));
+  $(id).addEventListener("change", updateSound);
 }
+$("soundBtn").addEventListener("click", toggleSound);
 
 $("startBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", startGame);
